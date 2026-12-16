@@ -9,6 +9,10 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
 import id.ac.upb.asetpinjam.api.aset.AsetTidakDitemukanException;
+import java.util.HashMap;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import id.ac.upb.asetpinjam.api.aset.AsetSudahAdaException;
+
 /**
  * Minggu 12-13: satu tempat memetakan exception ke respons HTTP berbentuk KesalahanApi.
  *
@@ -21,14 +25,53 @@ import id.ac.upb.asetpinjam.api.aset.AsetTidakDitemukanException;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-@ExceptionHandler(AsetTidakDitemukanException.class)
-@ResponseStatus(HttpStatus.NOT_FOUND)
-public KesalahanApi handleAsetTidakDitemukan(AsetTidakDitemukanException e) {
-    return new KesalahanApi(
-            HttpStatus.NOT_FOUND.value(),
-            e.getMessage(),
-            Map.of()
-    );
-        
+ 
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public KesalahanApi validasi(MethodArgumentNotValidException ex) {
+
+        Map<String, String> error = new HashMap<>();
+
+        ex.getBindingResult().getFieldErrors().forEach(e ->
+                error.put(e.getField(), e.getDefaultMessage()));
+
+        return new KesalahanApi(
+                400,
+                "Validasi gagal",
+                error
+        );
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public KesalahanApi illegal(IllegalArgumentException ex) {
+
+        return new KesalahanApi(
+                400,
+                ex.getMessage(),
+                Map.of()
+        );
+    }
+
+    @ExceptionHandler(AsetTidakDitemukanException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public KesalahanApi tidakAda(AsetTidakDitemukanException ex) {
+
+        return new KesalahanApi(
+                404,
+                ex.getMessage(),
+                Map.of()
+        );
+    }
+
+    @ExceptionHandler(AsetSudahAdaException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public KesalahanApi sudahAda(AsetSudahAdaException ex) {
+
+        return new KesalahanApi(
+                409,
+                ex.getMessage(),
+                Map.of()
+        );
     }
 }

@@ -11,7 +11,7 @@ public class Ruang extends Aset {
     public Ruang(String kode, String nama, int kapasitas) {
         super(kode, nama);
            if(kapasitas <= 0){
-        throw new IllegalArgumentException();
+        throw new IllegalArgumentException("Kapasitas harus lebih dari 0");
     }
      this.kapasitas = kapasitas; 
 }
